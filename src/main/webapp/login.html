@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Login</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0b0f1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(90px); pointer-events: none; z-index: 0;
+  }
+  .orb-1 {
+    width: 460px; height: 460px;
+    background: radial-gradient(circle, rgba(59,130,246,0.15), transparent 70%);
+    top: -150px; right: -120px;
+    animation: drift1 16s ease-in-out infinite;
+  }
+  .orb-2 {
+    width: 380px; height: 380px;
+    background: radial-gradient(circle, rgba(99,102,241,0.12), transparent 70%);
+    bottom: -110px; left: -90px;
+    animation: drift2 20s ease-in-out infinite;
+  }
+  .orb-3 {
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(232,255,71,0.05), transparent 70%);
+    top: 45%; left: 10%;
+    animation: drift3 26s ease-in-out infinite;
+  }
+
+  @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-50px,60px)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(55px,-45px)} }
+  @keyframes drift3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(35px,40px)} }
+
+  /* Card in */
+  @keyframes cardIn {
+    0%   { opacity:0; transform: translateY(40px) scale(0.95); }
+    100% { opacity:1; transform: translateY(0) scale(1); }
+  }
+  .card-in { animation: cardIn 0.9s cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* Stagger */
+  @keyframes itemIn {
+    0%   { opacity:0; transform: translateY(14px); }
+    100% { opacity:1; transform: translateY(0); }
+  }
+  .item-in { animation: itemIn 0.55s cubic-bezier(0.22,1,0.36,1) both; }
+  .d1{animation-delay:0.15s} .d2{animation-delay:0.28s}
+  .d3{animation-delay:0.40s} .d4{animation-delay:0.52s}
+  .d5{animation-delay:0.64s} .d6{animation-delay:0.76s}
+
+  /* Icon */
+  @keyframes iconPop {
+    0%  { transform:scale(0) rotate(-10deg); opacity:0; }
+    65% { transform:scale(1.18) rotate(3deg); opacity:1; }
+    85% { transform:scale(0.94) rotate(-1deg); }
+    100%{ transform:scale(1) rotate(0); opacity:1; }
+  }
+  .icon-pop { animation: iconPop 0.65s cubic-bezier(0.34,1.56,0.64,1) 0.1s both; }
+
+  @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+  .float-y { animation: floatY 3.8s ease-in-out infinite; }
+
+  /* Line grow */
+  @keyframes lineGrow { 0%{width:0} 100%{width:100%} }
+  .line-grow::after {
+    content:''; display:block; height:2px;
+    background: linear-gradient(90deg, #3b82f6, #6366f1);
+    animation: lineGrow 0.75s cubic-bezier(0.22,1,0.36,1) 0.45s both;
+  }
+
+  /* Fields */
+  .field-wrap { position: relative; }
+  .field-wrap input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    font-size: 0.875rem;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .field-wrap input::placeholder { color: rgba(255,255,255,0.2); }
+  .field-wrap input:focus {
+    border-color: rgba(59,130,246,0.6);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    background: rgba(59,130,246,0.07);
+  }
+  .field-icon {
+    position: absolute; left: 0.85rem; top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem; opacity: 0.35;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .field-wrap:focus-within .field-icon { opacity: 0.75; }
+
+  /* Eye toggle */
+  .eye-btn {
+    position: absolute; right: 0.85rem; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    font-size: 1rem; opacity: 0.3;
+    transition: opacity 0.2s;
+    padding: 0; line-height: 1;
+  }
+  .eye-btn:hover { opacity: 0.7; }
+
+  /* Button */
+  .btn-sweep {
+    position: relative; overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-sweep::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.45s ease;
+  }
+  .btn-sweep:hover::before { transform: translateX(100%); }
+  .btn-sweep:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(59,130,246,0.4); }
+  .btn-sweep:active { transform: translateY(0); }
+
+  /* Blip */
+  @keyframes blip { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.6)} }
+  .blip { animation: blip 1.8s ease-in-out infinite; }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 0.75rem;
+    color: rgba(255,255,255,0.15);
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    font-family: 'Syne', sans-serif;
+  }
+  .divider::before, .divider::after {
+    content:''; flex:1; height:1px;
+    background: rgba(255,255,255,0.08);
+  }
+
+  /* Checkbox */
+  .custom-check input[type="checkbox"] { display: none; }
+  .custom-check label {
+    display: flex; align-items: center; gap: 0.6rem;
+    cursor: pointer; font-size: 0.8rem; color: rgba(255,255,255,0.4);
+    user-select: none; transition: color 0.2s;
+  }
+  .custom-check label:hover { color: rgba(255,255,255,0.65); }
+  .check-box {
+    width: 16px; height: 16px; border-radius: 5px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.04);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .custom-check input:checked + label .check-box {
+    background: #3b82f6; border-color: #3b82f6;
+  }
+  .check-mark { display:none; color:#fff; font-size:10px; font-weight:bold; }
+  .custom-check input:checked + label .check-mark { display:block; }
+
+  /* Link hover */
+  .subtle-link {
+    color: rgba(99,130,246,0.7);
+    font-size: 0.8rem; font-family: 'Syne', sans-serif; font-weight: 600;
+    transition: color 0.2s;
+    text-decoration: none;
+  }
+  .subtle-link:hover { color: #93c5fd; }
+
+  /* Shake on error */
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-6px)} 40%{transform:translateX(6px)}
+    60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+  }
+  .shake { animation: shake 0.45s ease; }
+</style>
+</head>
+
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="relative z-10 w-full max-w-sm mx-4">
+
+    <!-- Badge -->
+    <div class="item-in d1 flex justify-center mb-3">
+      <span class="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/25 text-blue-400 text-xs font-bold px-3 py-1 rounded-full" style="font-family:'Syne',sans-serif;">
+        <span class="blip w-1.5 h-1.5 rounded-full bg-blue-400 inline-block"></span>
+        SECURE LOGIN
+      </span>
+    </div>
+
+    <!-- Card -->
+    <div class="card-in bg-[#111827] border border-white/8 rounded-2xl overflow-hidden shadow-2xl">
+
+      <!-- Top stripe -->
+      <div class="h-1 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500"></div>
+
+      <div class="p-8">
+
+        <!-- Header -->
+        <div class="flex flex-col items-center mb-7">
+          <div class="float-y icon-pop relative w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-3xl mb-4">
+            🎓
+            <span class="absolute top-1 left-1 w-2 h-2 border-t border-l border-blue-500/40 rounded-tl"></span>
+            <span class="absolute top-1 right-1 w-2 h-2 border-t border-r border-blue-500/40 rounded-tr"></span>
+            <span class="absolute bottom-1 left-1 w-2 h-2 border-b border-l border-blue-500/40 rounded-bl"></span>
+            <span class="absolute bottom-1 right-1 w-2 h-2 border-b border-r border-blue-500/40 rounded-br"></span>
+          </div>
+          <h2 class="text-2xl font-bold text-white" style="font-family:'Syne',sans-serif; font-weight:800; letter-spacing:-0.3px;">
+            Student Login
+          </h2>
+          <div class="line-grow mt-2 w-full max-w-[140px]"></div>
+          <p class="text-white/30 text-xs mt-2">Welcome back — sign in to continue</p>
+        </div>
+
+        <!-- Form -->
+        <form action="login" method="post" class="space-y-4" id="loginForm">
+
+          <!-- Email -->
+          <div class="item-in d2">
+            <label class="block text-white/45 text-xs font-semibold mb-1.5 tracking-wider uppercase" style="font-family:'Syne',sans-serif;">Email</label>
+            <div class="field-wrap">
+              <span class="field-icon">✉️</span>
+              <input type="text" name="email" placeholder="you@university.edu">
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="item-in d3">
+            <label class="block text-white/45 text-xs font-semibold mb-1.5 tracking-wider uppercase" style="font-family:'Syne',sans-serif;">Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">🔒</span>
+              <input type="password" name="password" id="pwdField" placeholder="Enter your password">
+              <button type="button" class="eye-btn" id="eyeBtn" onclick="togglePwd()" title="Show/hide password">👁️</button>
+            </div>
+          </div>
+
+          <!-- Remember + Forgot row -->
+          <div class="item-in d4 flex items-center justify-between pt-1">
+            <div class="custom-check">
+              <input type="checkbox" id="remember">
+              <label for="remember">
+                <span class="check-box"><span class="check-mark">✓</span></span>
+                Remember me
+              </label>
+            </div>
+            <a href="forgotPassword.html" class="subtle-link">Forgot Password?</a>
+          </div>
+
+          <!-- Submit -->
+          <div class="item-in d5 pt-1">
+            <button type="submit"
+              class="btn-sweep w-full flex items-center justify-between px-5 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 text-white font-bold text-sm shadow-lg"
+              style="font-family:'Syne',sans-serif;">
+              <span class="flex items-center gap-2">
+                <span>🔓</span> Sign In
+              </span>
+              <span class="text-xs opacity-60 bg-white/10 px-2 py-0.5 rounded-md">ENTER</span>
+            </button>
+          </div>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="item-in d5 divider my-5">OR</div>
+
+        <!-- Create account -->
+        <div class="item-in d6">
+          <a href="register.html"
+            class="flex items-center justify-between w-full px-5 py-3.5 rounded-xl bg-white/4 border border-white/8 text-white/60 text-sm font-semibold hover:border-white/20 hover:bg-white/8 hover:text-white/90 transition-all duration-200"
+            style="font-family:'Syne',sans-serif;">
+            <span class="flex items-center gap-2">
+              <span>✚</span> Create Account
+            </span>
+            <span class="text-xs opacity-40">→</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="item-in d6 text-center text-white/15 text-xs mt-4 tracking-widest" style="font-family:'Syne',sans-serif;">
+      STUDENT PORTAL · SECURE SESSION
+    </p>
+  </div>
+
+  <script>
+    function togglePwd() {
+      const f = document.getElementById('pwdField');
+      const b = document.getElementById('eyeBtn');
+      if (f.type === 'password') {
+        f.type = 'text'; b.textContent = '🙈';
+      } else {
+        f.type = 'password'; b.textContent = '👁️';
+      }
+    }
+  </script>
+</body>
+</html>

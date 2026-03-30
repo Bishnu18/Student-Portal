@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Page Not Found</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0b0f1a;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Grid */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Orbs */
+  .orb { position:fixed; border-radius:50%; filter:blur(100px); pointer-events:none; z-index:0; }
+  .orb-1 {
+    width:500px; height:500px;
+    background: radial-gradient(circle, rgba(99,102,241,0.12), transparent 70%);
+    top:-160px; right:-160px;
+    animation: drift1 18s ease-in-out infinite;
+  }
+  .orb-2 {
+    width:400px; height:400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.09), transparent 70%);
+    bottom:-120px; left:-120px;
+    animation: drift2 22s ease-in-out infinite;
+  }
+  .orb-3 {
+    width:260px; height:260px;
+    background: radial-gradient(circle, rgba(232,255,71,0.05), transparent 70%);
+    top:40%; right:20%;
+    animation: drift3 28s ease-in-out infinite;
+  }
+
+  @keyframes drift1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-50px,60px)} }
+  @keyframes drift2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(60px,-50px)} }
+  @keyframes drift3 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-30px,40px)} }
+
+  /* ── 404 glitch ── */
+  @keyframes glitchMain {
+    0%,88%,100% { transform:translate(0); clip-path:none; }
+    89%  { transform:translate(-3px, 1px); clip-path:polygon(0 20%, 100% 20%, 100% 40%, 0 40%); }
+    90%  { transform:translate(3px,-2px);  clip-path:polygon(0 55%, 100% 55%, 100% 75%, 0 75%); }
+    91%  { transform:translate(-2px, 2px); clip-path:polygon(0 10%, 100% 10%, 100% 30%, 0 30%); }
+    92%  { transform:translate(0); clip-path:none; }
+  }
+  @keyframes glitchR {
+    0%,88%,100% { transform:translate(0); opacity:0; }
+    89%  { transform:translate(4px,0); opacity:0.6; clip-path:polygon(0 25%, 100% 25%, 100% 45%, 0 45%); }
+    90%  { transform:translate(-4px,0); opacity:0.5; clip-path:polygon(0 60%, 100% 60%, 100% 80%, 0 80%); }
+    91%  { transform:translate(2px,-1px); opacity:0.4; }
+    92%  { opacity:0; }
+  }
+  @keyframes glitchB {
+    0%,88%,100% { transform:translate(0); opacity:0; }
+    89%  { transform:translate(-4px,0); opacity:0.5; clip-path:polygon(0 30%, 100% 30%, 100% 50%, 0 50%); }
+    90%  { transform:translate(4px,1px);  opacity:0.4; clip-path:polygon(0 65%, 100% 65%, 100% 85%, 0 85%); }
+    91%  { opacity:0.3; }
+    92%  { opacity:0; }
+  }
+
+  .glitch-wrap { position:relative; display:inline-block; }
+  .glitch-main {
+    font-family:'Syne',sans-serif; font-weight:800;
+    font-size: clamp(7rem, 22vw, 10rem);
+    line-height:1;
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(255,255,255,0.12);
+    letter-spacing: -4px;
+    animation: glitchMain 6s ease-in-out infinite;
+    position: relative; z-index:2;
+  }
+  .glitch-r, .glitch-b {
+    position:absolute; inset:0;
+    font-family:'Syne',sans-serif; font-weight:800;
+    font-size: clamp(7rem, 22vw, 10rem);
+    line-height:1;
+    letter-spacing: -4px;
+    pointer-events:none;
+  }
+  .glitch-r { color:#f87171; animation: glitchR 6s ease-in-out infinite; z-index:1; }
+  .glitch-b { color:#60a5fa; animation: glitchB 6s ease-in-out infinite; z-index:1; }
+
+  /* Scan line over 404 */
+  @keyframes scan {
+    0%   { top: 0%; opacity: 0.6; }
+    100% { top: 100%; opacity: 0; }
+  }
+  .scan-line {
+    position:absolute; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, rgba(99,102,241,0.5), transparent);
+    animation: scan 3s linear infinite;
+    pointer-events: none; z-index:5;
+  }
+
+  /* Stagger */
+  @keyframes itemIn { 0%{opacity:0;transform:translateY(16px)} 100%{opacity:1;transform:translateY(0)} }
+  .item-in { animation: itemIn 0.6s cubic-bezier(0.22,1,0.36,1) both; }
+  .d1{animation-delay:0.1s} .d2{animation-delay:0.25s}
+  .d3{animation-delay:0.4s} .d4{animation-delay:0.55s}
+  .d5{animation-delay:0.7s} .d6{animation-delay:0.85s}
+
+  /* Terminal blink */
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+  .cursor { animation: blink 1s step-end infinite; }
+
+  /* Blip */
+  @keyframes blip { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.3;transform:scale(0.6)} }
+  .blip { animation: blip 1.8s ease-in-out infinite; }
+
+  /* Button */
+  .btn-sweep {
+    position:relative; overflow:hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-sweep::before {
+    content:''; position:absolute; inset:0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.45s ease;
+  }
+  .btn-sweep:hover::before { transform: translateX(100%); }
+  .btn-sweep:hover { transform:translateY(-2px); box-shadow:0 14px 30px rgba(99,102,241,0.35); }
+  .btn-sweep:active { transform:translateY(0); }
+
+  /* Ghost btn */
+  .btn-ghost {
+    transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .btn-ghost:hover { transform:translateY(-2px); }
+
+  /* Floating dots decoration */
+  @keyframes dotFloat {
+    0%,100% { transform:translateY(0) scale(1); opacity:0.4; }
+    50%      { transform:translateY(-14px) scale(1.1); opacity:0.7; }
+  }
+  .dot { animation: dotFloat var(--dur,4s) ease-in-out infinite; animation-delay: var(--del,0s); }
+
+  /* Line grow */
+  @keyframes lineGrow { 0%{width:0} 100%{width:100%} }
+  .line-grow::after {
+    content:''; display:block; height:2px;
+    background: linear-gradient(90deg, #6366f1, #3b82f6);
+    animation: lineGrow 0.8s cubic-bezier(0.22,1,0.36,1) 0.5s both;
+  }
+
+  /* Ticker */
+  @keyframes ticker { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+  .ticker-track { display:flex; width:max-content; animation:ticker 20s linear infinite; }
+  .ticker-track:hover { animation-play-state:paused; }
+</style>
+</head>
+
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Floating dot decorations -->
+  <div class="fixed top-1/4 left-8 w-2 h-2 rounded-full bg-indigo-500/40 dot" style="--dur:5s;--del:0s;"></div>
+  <div class="fixed top-1/3 left-16 w-1 h-1 rounded-full bg-blue-400/30 dot" style="--dur:7s;--del:1s;"></div>
+  <div class="fixed top-2/3 right-10 w-2 h-2 rounded-full bg-violet-400/35 dot" style="--dur:6s;--del:0.5s;"></div>
+  <div class="fixed top-1/2 right-20 w-1 h-1 rounded-full bg-indigo-300/25 dot" style="--dur:8s;--del:2s;"></div>
+  <div class="fixed bottom-1/4 left-1/4 w-1.5 h-1.5 rounded-full bg-blue-500/25 dot" style="--dur:9s;--del:1.5s;"></div>
+
+  <div class="relative z-10 w-full max-w-lg mx-4 text-center">
+
+    <!-- Status badge -->
+    <div class="item-in d1 flex justify-center mb-6">
+      <span class="inline-flex items-center gap-1.5 bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 text-xs font-bold px-3 py-1 rounded-full" style="font-family:'Syne',sans-serif;">
+        <span class="blip w-1.5 h-1.5 rounded-full bg-indigo-400 inline-block"></span>
+        404 · NOT FOUND
+      </span>
+    </div>
+
+    <!-- Giant glitch 404 -->
+    <div class="item-in d2 flex justify-center mb-2">
+      <div class="glitch-wrap overflow-hidden">
+        <div class="scan-line"></div>
+        <div class="glitch-main">404</div>
+        <div class="glitch-r" aria-hidden="true">404</div>
+        <div class="glitch-b" aria-hidden="true">404</div>
+      </div>
+    </div>
+
+    <!-- Heading -->
+    <h2 class="item-in d3 text-2xl font-bold text-white mb-2" style="font-family:'Syne',sans-serif; font-weight:800; letter-spacing:-0.3px;">
+      Page Not Found
+    </h2>
+    <div class="line-grow item-in d3 w-24 mx-auto mb-4"></div>
+
+    <!-- Terminal message -->
+    <div class="item-in d4 inline-block text-left bg-black/40 border border-white/6 rounded-xl px-5 py-3 mb-8 font-mono text-xs max-w-xs mx-auto">
+      <p class="text-white/25 mb-1">// route lookup</p>
+      <p class="text-red-400">ERR: <span class="text-white/50">path</span> <span class="text-yellow-400">/unknown</span> → <span class="text-pink-400">null</span></p>
+      <p class="text-white/35 mt-1">The requested resource does not exist.<span class="cursor text-indigo-400 ml-0.5">▌</span></p>
+    </div>
+
+    <!-- Buttons -->
+    <div class="item-in d5 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <a href="index.html"
+        class="btn-sweep inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-500 to-blue-500 text-white font-bold text-sm shadow-lg w-full sm:w-auto"
+        style="font-family:'Syne',sans-serif;">
+        <span class="flex items-center gap-2">🏠 Go to Home</span>
+        <span class="text-xs opacity-55 bg-white/10 px-2 py-0.5 rounded-md">HOME</span>
+      </a>
+
+      <a href="javascript:history.back()"
+        class="btn-ghost inline-flex items-center gap-2 px-6 py-3.5 rounded-xl border border-white/10 bg-white/4 text-white/55 font-semibold text-sm w-full sm:w-auto hover:border-white/22 hover:bg-white/8 hover:text-white/80"
+        style="font-family:'Syne',sans-serif;">
+        ← Go Back
+      </a>
+    </div>
+
+    <!-- Bottom ticker -->
+    <div class="item-in d6 mt-10 overflow-hidden rounded-lg bg-white/3 border border-white/6 py-1.5">
+      <div class="ticker-track text-white/20 text-xs font-bold tracking-widest uppercase" style="font-family:'Syne',sans-serif;">
+        <span class="px-8">✦ STUDENT PORTAL &nbsp;&nbsp;✦ PAGE NOT FOUND &nbsp;&nbsp;✦ ROUTE UNRESOLVED &nbsp;&nbsp;✦ CHECK THE URL &nbsp;&nbsp;</span>
+        <span class="px-8">✦ STUDENT PORTAL &nbsp;&nbsp;✦ PAGE NOT FOUND &nbsp;&nbsp;✦ ROUTE UNRESOLVED &nbsp;&nbsp;✦ CHECK THE URL &nbsp;&nbsp;</span>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
